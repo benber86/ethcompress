@@ -17,7 +17,7 @@ class CompressionMiddleware:
         self.min_size = min_size
         self.allow_fallback = allow_fallback
 
-    def __call__(self, make_request, w3):
+    def _build(self, make_request, w3):
         def middleware(method: str, params: list) -> dict[str, Any]:
             if method != "eth_call":
                 return dict(make_request(method, params))
@@ -77,6 +77,27 @@ class CompressionMiddleware:
 
         return middleware
 
+    def __call__(self, *args):  # v6/v7 compatibility
+        # v6 signature: (make_request, w3)
+        if len(args) == 2:
+            make_request, w3 = args
+            return self._build(make_request, w3)
+        # v7 signature: (w3) -> object with wrap_make_request(make_request)
+        if len(args) == 1:
+            w3 = args[0]
+
+            parent = self
+
+            class V7Adapter:
+                def __init__(self, w3_):
+                    self.w3 = w3_
+
+                def wrap_make_request(self, make_request):
+                    return parent._build(make_request, self.w3)
+
+            return V7Adapter(w3)
+        raise TypeError("CompressionMiddleware: expected (make_request, w3) or (w3)")
+
 
 class AsyncCompressionMiddleware:
     def __init__(
@@ -90,7 +111,7 @@ class AsyncCompressionMiddleware:
         self.min_size = min_size
         self.allow_fallback = allow_fallback
 
-    def __call__(self, make_request, w3):
+    def _build(self, make_request, w3):
         async def middleware(method: str, params: list) -> dict:
             if method != "eth_call" or not params:
                 return dict(await make_request(method, params))
@@ -144,6 +165,25 @@ class AsyncCompressionMiddleware:
             return dict(res)
 
         return middleware
+
+    def __call__(self, *args):  # v6/v7 compatibility
+        if len(args) == 2:
+            make_request, w3 = args
+            return self._build(make_request, w3)
+        if len(args) == 1:
+            w3 = args[0]
+
+            parent = self
+
+            class V7AsyncAdapter:
+                def __init__(self, w3_):
+                    self.w3 = w3_
+
+                def wrap_make_request(self, make_request):
+                    return parent._build(make_request, self.w3)
+
+            return V7AsyncAdapter(w3)
+        raise TypeError("AsyncCompressionMiddleware: expected (make_request, w3) or (w3)")
 
 
 __all__ = ["CompressionMiddleware", "AsyncCompressionMiddleware", "DECOMPRESSOR_ADDRESS"]
