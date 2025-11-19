@@ -58,6 +58,20 @@ from ethcompress.middleware import AsyncCompressionMiddleware
 aw3.middleware_onion.add(AsyncCompressionMiddleware(alg="auto", min_size=800))
 ```
 
+#### Performance Tips
+
+- For best performance with the middleware, use a dedicated `Web3` instance with only `CompressionMiddleware` (clear the onion and keep only compression). You can keep using `ContractFunction.call()` or call `eth_call` on pre‑encoded data — both work.
+
+```
+from ethcompress.middleware import CompressionMiddleware
+
+# Remove all middlewares
+w3.middleware_onion.clear()
+
+# Add only compression (tweak settings as needed)
+w3.middleware_onion.add(CompressionMiddleware(alg="jit", min_size=0, allow_fallback=False))
+```
+
 ### Low‑level primitives
 
 ```python
