@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ethcompress"
-version = "0.1.0"
+version = "0.0.1"
 description = "Compressing read only eth_call"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -19,6 +19,7 @@ dev = [
     "pytest-cov>=7.0.0",
     "ruff>=0.14.5",
     "pre-commit>=3.7",
+    "bumpver>=2025.1131",
 ]
 
 [tool.setuptools.packages.find]
@@ -71,3 +72,16 @@ explicit_package_bases = true
 minversion = "8.0"
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.bumpver]
+current_version = "0.0.1"
+version_pattern = "MAJOR.MINOR.PATCH"
+commit = true
+tag = true
+tag_name = "v{version}"
+push = false
+
+[tool.bumpver.file_patterns]
+"pyproject.toml" = [
+  'version = "{version}"',
+]
