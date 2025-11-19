@@ -1,5 +1,11 @@
-from compressions.calldata import cd_compress as _cd_compress, cd_decompress as _cd_decompress
-from compressions.fastlz import flz_compress as _flz_compress, flz_decompress as _flz_decompress
+from compressions.calldata import (
+    cd_compress as _cd_compress,
+    cd_decompress as _cd_decompress,
+)
+from compressions.fastlz import (
+    flz_compress as _flz_compress,
+    flz_decompress as _flz_decompress,
+)
 
 HexLike = str | bytes
 

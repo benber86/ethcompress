@@ -1,15 +1,12 @@
+from .utils import norm_hex
+
+
 def _hex_string(data: str) -> str:
     if isinstance(data, str):
-        s = data.strip()
-        if s.startswith("0x") or s.startswith("0X"):
-            s = s[2:]
-        if len(s) % 2 != 0:
-            raise ValueError("Hex string length must be a multiple of 2.")
         try:
-            bytes.fromhex(s)
+            return norm_hex(data)
         except ValueError as e:
             raise ValueError("Data must be a hex string.") from e
-        return s
     raise ValueError("Data must be a hex string.")
 
 
@@ -139,4 +136,13 @@ def cd_decompress(data: str) -> str:
     return "0x" + out.hex()
 
 
-__all__ = ["cd_compress", "cd_decompress"]
+def rle_fwd_bytecode(address: str) -> str:
+    return (
+        "0x"
+        + "5f5f5b368110602d575f8083813473"
+        + norm_hex(address)
+        + "5af1503d5f803e3d5ff35b600180820192909160031981019035185f1a8015604c57815301906002565b505f19815282820192607f9060031981019035185f1a818111156072575b160101906002565b838101368437606a56"
+    )
+
+
+__all__ = ["cd_compress", "cd_decompress", "rle_fwd_bytecode"]

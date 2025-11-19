@@ -1,21 +1,13 @@
 import math
 
+from .utils import norm_hex
+
 MAX_160_BIT = (1 << 160) - 1
 MASK32 = (1 << 256) - 1
 
 
-def _norm_hex(hex_str: str) -> str:
-    s = hex_str.strip().lower()
-    if s.startswith("0x"):
-        s = s[2:]
-    if len(s) % 2 != 0:
-        raise ValueError("Hex string length must be a multiple of 2.")
-    bytes.fromhex(s)
-    return s
-
-
 def _hex_to_bytes(hex_str: str) -> bytes:
-    return bytes.fromhex(_norm_hex(hex_str))
+    return bytes.fromhex(norm_hex(hex_str))
 
 
 def _bytes_to_hex(data: bytes) -> str:
@@ -26,30 +18,12 @@ def _uint8_to_hex(arr: list[int]) -> str:
     return "".join(f"{b:02x}" for b in arr)
 
 
-def flz_fwd_bytecode(address: str) -> str:
-    return (
-        "0x"
-        + "365f73"
-        + _norm_hex(address)
-        + "815b838110602f575f80848134865af1503d5f803e3d5ff35b803590815f1a8060051c908115609857600190600783149285831a6007018118840218600201948383011a90601f1660081b0101808603906020811860208211021890815f5b80830151818a015201858110609257505050600201019201916018565b82906075565b6001929350829150019101925f5b82811060b3575001916018565b85851060c1575b60010160a6565b936001818192355f1a878501530194905060ba56"
-    )
-
-
-def rle_fwd_bytecode(address: str) -> str:
-    return (
-        "0x"
-        + "5f5f5b368110602d575f8083813473"
-        + _norm_hex(address)
-        + "5af1503d5f803e3d5ff35b600180820192909160031981019035185f1a8015604c57815301906002565b505f19815282820192607f9060031981019035185f1a818111156072575b160101906002565b838101368437606a56"
-    )
-
-
 def jit_bytecode(calldata: str) -> str:
-    return _jit_decompressor("0x" + _norm_hex(calldata))
+    return _jit_decompressor("0x" + norm_hex(calldata))
 
 
 def _jit_decompressor(calldata: str) -> str:
-    hex_data = _norm_hex(calldata)
+    hex_data = norm_hex(calldata)
     buf = list(_hex_to_bytes(hex_data))
     n = len(buf)
 
