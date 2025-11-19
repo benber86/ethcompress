@@ -23,7 +23,7 @@ dev = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["ethcompress*"]
+include = ["ethcompress*", "compressions*"]
 
 [tool.ruff]
 line-length = 100
