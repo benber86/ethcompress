@@ -1,13 +1,4 @@
-from .utils import norm_hex
-
-
-def _hex_string(data: str) -> str:
-    if isinstance(data, str):
-        try:
-            return norm_hex(data)
-        except ValueError as e:
-            raise ValueError("Data must be a hex string.") from e
-    raise ValueError("Data must be a hex string.")
+from .utils import hex_string as _hex_string, norm_hex
 
 
 def _parse_byte(s: str, i: int) -> int:

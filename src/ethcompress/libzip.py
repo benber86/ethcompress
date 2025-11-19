@@ -6,17 +6,9 @@ from compressions.fastlz import (
     flz_compress as _flz_compress,
     flz_decompress as _flz_decompress,
 )
+from compressions.utils import to_hex as _to_hex
 
 HexLike = str | bytes
-
-
-def _to_hex(data: HexLike) -> str:
-    if isinstance(data, bytes):
-        return "0x" + data.hex()
-    if isinstance(data, str):
-        s = data.strip()
-        return s if s.startswith("0x") or s.startswith("0X") else ("0x" + s)
-    raise TypeError("expected hex string or bytes")
 
 
 def cd_compress(data: HexLike) -> str:

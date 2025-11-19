@@ -1,17 +1,4 @@
-from .utils import norm_hex
-
-
-def _hex_string(data: str) -> str:
-    if isinstance(data, str):
-        try:
-            return norm_hex(data)
-        except ValueError as e:
-            raise ValueError("Data must be a hex string.") from e
-    raise ValueError("Data must be a hex string.")
-
-
-def _bytes_to_hex(b: bytes) -> str:
-    return "0x" + b.hex()
+from .utils import bytes_to_hex as _bytes_to_hex, hex_string as _hex_string, norm_hex
 
 
 def flz_compress(data: str) -> str:

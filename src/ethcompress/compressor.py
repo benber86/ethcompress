@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from compressions.utils import to_hex as _to_hex
+
 from .jit import flz_fwd_bytecode, jit_bytecode, rle_fwd_bytecode
 from .libzip import cd_compress, flz_compress
 
@@ -10,15 +12,6 @@ HexLike = str | bytes
 
 
 DECOMPRESSOR_ADDRESS = "0x0000000000000010000000000000000000000001"
-
-
-def _to_hex(data: HexLike) -> str:
-    if isinstance(data, bytes):
-        return "0x" + data.hex()
-    if isinstance(data, str):
-        s = data.strip()
-        return s if s.startswith("0x") or s.startswith("0X") else ("0x" + s)
-    raise TypeError("expected hex string or bytes")
 
 
 def _norm_hex(s: str) -> str:

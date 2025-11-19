@@ -1,13 +1,9 @@
 import math
 
-from .utils import norm_hex
+from .utils import hex_to_bytes as _hex_to_bytes, norm_hex
 
 MAX_160_BIT = (1 << 160) - 1
 MASK32 = (1 << 256) - 1
-
-
-def _hex_to_bytes(hex_str: str) -> bytes:
-    return bytes.fromhex(norm_hex(hex_str))
 
 
 def _bytes_to_hex(data: bytes) -> str:
