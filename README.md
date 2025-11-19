@@ -17,13 +17,17 @@ Decompressor installs are done via eth_call state override at a fixed address:
 ### Compress a single call (raw calldata)
 
 ```python
+from web3 import Web3
 from ethcompress import compress_eth_call
+
+# Create a Web3 client
+w3 = Web3(Web3.HTTPProvider("https://your.rpc.url"))
 
 # to: destination contract; data_hex: 0x-prefixed calldata
 cc = compress_eth_call(to, data_hex, alg="auto", min_size=800)
-raw = cc.execute(w3)  # returns 0x-hex bytes, identical to vanilla
+raw = cc.execute(w3)  # returns 0x-hex bytes
 
-# Decode as usual with your ABI (unchanged)
+# Decode with your ABI
 block_number, return_data = w3.codec.decode(["uint256", "bytes[]"], bytes.fromhex(raw[2:]))
 ```
 
@@ -33,7 +37,7 @@ block_number, return_data = w3.codec.decode(["uint256", "bytes[]"], bytes.fromhe
 from ethcompress import compress_call_fn
 
 cc = compress_call_fn(contract.functions.symbol(), alg="auto", min_size=800)
-raw = cc.execute(w3)
+raw = cc.execute(w3) # raw output, will need to abi decode
 ```
 
 ### Add middleware (Web3.py)
@@ -44,7 +48,7 @@ from ethcompress.middleware import CompressionMiddleware
 w3.middleware_onion.add(CompressionMiddleware(
     alg="auto",        # "auto" | "jit" | "flz" | "cd"
     min_size=800,       # only compress above this many bytes
-    allow_fallback=True # fall back to vanilla on any error
+    allow_fallback=True # fall back to uncompressed on any error
 ))
 
 # Existing w3.eth.call(...) keeps working; large calls get compressed
