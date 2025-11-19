@@ -11,7 +11,7 @@ from .libzip import cd_compress, flz_compress
 HexLike = str | bytes
 
 
-DECOMPRESSOR_ADDRESS = "0x0000000000000010000000000000000000000001"
+DECOMPRESSOR_ADDRESS = "0x00000000000000000000000000000000000000e0"
 
 
 def _norm_hex(s: str) -> str:
@@ -88,7 +88,7 @@ def compress_call_data(
 
     # Heuristics matching the TS original:
     # - If alg is specified, use it directly.
-    # - If auto and original_size >= 4096 -> choose JIT without trying FLZ/CD.
+    # - If auto and original_size >= 2096 -> choose JIT without trying FLZ/CD.
     # - If auto and original_size < 4096 -> compute FLZ and CD, pick the one with smaller compressed data length.
     selected: str | None = None
     flz_hex: str | None = None
@@ -97,7 +97,7 @@ def compress_call_data(
     if alg in ("flz", "cd", "jit"):
         selected = alg
     else:
-        if original_size >= 4096:
+        if original_size >= 2096:
             selected = "jit"
         else:
             try:

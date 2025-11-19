@@ -20,7 +20,17 @@ def jit_bytecode(calldata: str) -> str:
 
 def _jit_decompressor(calldata: str) -> str:
     hex_data = norm_hex(calldata)
-    buf = list(_hex_to_bytes(hex_data))
+    original = _hex_to_bytes(hex_data)
+    original_len = len(original)
+
+    # Right-align the 4-byte selector in the first 32-byte slot to improve alignment.
+    if original_len >= 4:
+        padding = 32 - 4
+        buf_bytes = bytes([0] * padding) + original[:4] + original[4:]
+    else:
+        padding = 0
+        buf_bytes = original
+    buf = list(buf_bytes)
     n = len(buf)
 
     ops: list[int] = []
@@ -273,10 +283,11 @@ def _jit_decompressor(calldata: str) -> str:
             assert step.o is not None
             op(int(step.o))
 
-    # CALL trampoline stack: [retSize, retOffset, argsSize, argsOffset=0, value=CALLVALUE, address=CALLDATALOAD(0), gas]
+    # CALL trampoline stack: [retSize, retOffset, argsSize, argsOffset, value, address, gas]
     op(0x5F)  # PUSH0 (retSize)
     op(0x5F)  # PUSH0 (retOffset)
-    push_n(n)  # argsSize
+    push_n(original_len)  # argsSize = original length
+    push_n(padding)  # argsOffset = leading padding bytes
 
     # Flatten ops + immediates
     out: list[int] = []
@@ -285,6 +296,6 @@ def _jit_decompressor(calldata: str) -> str:
         if 0x60 <= opcode <= 0x7F and data[i]:
             out.extend(data[i] or [])
 
-    # Append forwarding epilogue: PUSH0 CALLDATALOAD; PUSH0 CALLDATALOAD? No: As in JS suffix.
-    suffix = bytes.fromhex("5f345f355af1503d5f5f3e3d5ff3")
+    # Epilogue: CALLVALUE; PUSH0 CALLDATALOAD; GAS; CALL; POP; RETURNDATACOPY/RETURN
+    suffix = bytes.fromhex("345f355af1503d5f5f3e3d5ff3")
     return "0x" + _uint8_to_hex(out) + suffix.hex()

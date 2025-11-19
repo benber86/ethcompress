@@ -8,7 +8,8 @@ Calldata compression for eth_call. Build and execute compressed calls that retur
 
 The library auto‑selects when helpful and safely falls back to vanilla.
 
-Decompressor installs are done via eth_call state override.
+Decompressor installs are done via eth_call state override at a fixed address:
+`0x00000000000000000000000000000000000000e0`.
 
 
 ## Quick Start
@@ -86,7 +87,7 @@ else:
 
 - Threshold: by default, skip compression if calldata < 800 bytes (`min_size`).
 - Auto (alg="auto"):
-  - If original size ≥ 4096 bytes: prefer JIT (no FLZ/CD trials).
+  - If original size ≥ 2096 bytes: prefer JIT (no FLZ/CD trials).
   - Else: compute FLZ and CD once, pick the smaller compressed stream.
   - Always validate benefit: if (code + compressed) ≥ original, use vanilla.
 
